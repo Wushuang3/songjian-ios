@@ -1,5 +1,8 @@
 name: Songjian iPhone IPA
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ios.yml']
   workflow_dispatch:
     inputs:
       signed:
@@ -11,7 +14,7 @@ permissions:
   contents: read
 jobs:
   build:
-    if: github.event.repository.private == true
+    if: (github.event.repository.private == false && inputs.signed != true) || (github.event.repository.private == true && github.event_name == 'workflow_dispatch')
     runs-on: macos-15
     timeout-minutes: 15
     steps:
@@ -33,7 +36,7 @@ jobs:
           ditto "$RUNNER_TEMP/build/Build/Products/Release-iphoneos/Songjian.app" "$RUNNER_TEMP/unsigned/Payload/Songjian.app"
           ditto -c -k --keepParent "$RUNNER_TEMP/unsigned/Payload" out/Songjian-unsigned.ipa
       - name: Build development IPA with device profile
-        if: ${{ inputs.signed }}
+        if: ${{ inputs.signed && github.event.repository.private }}
         env:
           CERT: ${{ secrets.IOS_P12_BASE64 }}
           PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
