@@ -64,8 +64,8 @@ jobs:
           ditto -x -k "$ipa" "$RUNNER_TEMP/verify"
           app="$RUNNER_TEMP/verify/Payload/Songjian.app"
           codesign --verify --deep --strict "$app"
-          test -s "$app/index.html"
-          codesign -dv "$app" 2>&1 | grep 'Authority=Apple Distribution:' >/dev/null
+          test -s "$app/index.html" || { echo "Missing index.html"; exit 1; }
+          codesign -dvvv "$app" 2>&1 | grep 'Authority=Apple Distribution:' >/dev/null
           openssl smime -encrypt -binary -aes256 -in "$ipa" -outform DER -out "$RUNNER_TEMP/Songjian.ipa.enc" .github/ipa-recipient.pem
       - uses: actions/upload-artifact@v4
         with:
